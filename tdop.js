@@ -5,7 +5,7 @@ const operators = {
     ")": "rparen"
 };
 
-const input = "1 * 2 + 3";
+const input = "1 + 2 + 3";
 const tokens = (input.match(/\d+|[+*()]/g) || []).reverse().map(e =>
     /^\d+$/.test(e) ? { kind: "int", literal: e } :
         { kind: operators[e], literal: e }
@@ -14,17 +14,14 @@ const tokens = (input.match(/\d+|[+*()]/g) || []).reverse().map(e =>
 curToken = {}
 peekToken = {}
 
-nextToken()
 val = parseExpr(0)
+console.log("input:", input)
 console.log("final:", val)
 
 function parseExpr(precedence) {
-    console.log("expr: curToken", curToken)
+    nextToken()
     left = parsePrefixExpr()
-    console.log("expr: prefix", left, typeof (left))
-
     while (tokens.length >= 1 && precedence < getPrecedence(peekToken)) {
-        console.log("expr: left val:", left, "prec", precedence, getPrecedence(peekToken))
         nextToken()
         left = parseInfixExpr(left)
     }
@@ -36,7 +33,6 @@ function parsePrefixExpr() {
         case "int":
             return parseInt(curToken.literal)
         case "minus":
-            nextToken()
             right = parseExpr(10) // high precedence
             right = -right
             return right
@@ -48,20 +44,15 @@ function parsePrefixExpr() {
 
 function parseInfixExpr(left) {
     val = 0
-    tok = curToken
-    nextToken()
-    // console.log("  infix: tok.kind", tok.kind);
+    prec = getPrecedence(curToken)
 
-    switch (tok.kind) {
+    switch (curToken.kind) {
         case "plus":
-            console.log("  infix: plus left", left)
-            right = parseExpr(getPrecedence(tok))
-            console.log("  infix: plus right", right)
+            right = parseExpr(prec)
             val = left + right
-            console.log("  infix: sum", val)
             break;
         case "asterisk":
-            right = parseExpr(getPrecedence(tok))
+            right = parseExpr(prec)
             val = left * right
             break;
         default:
