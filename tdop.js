@@ -1,12 +1,14 @@
 const operators = {
     "+": "plus",
+    "-": "minus",
     "*": "asterisk",
+    "/": "slash",
     "(": "lparen",
     ")": "rparen"
 };
 
-const input = "2 * (2 + 3)";
-const tokens = (input.match(/\d+|[+*()]/g) || []).reverse().map(e =>
+const input = "-(2 + 1) * -3";
+const tokens = (input.match(/\d+|[+*-/()]/g) || []).reverse().map(e =>
     /^\d+$/.test(e) ? { kind: "int", literal: e } :
         { kind: operators[e], literal: e }
 );
