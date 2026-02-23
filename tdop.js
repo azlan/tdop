@@ -5,7 +5,7 @@ const operators = {
     ")": "rparen"
 };
 
-const input = "1 + 2 + 3";
+const input = "2 * (2 + 3)";
 const tokens = (input.match(/\d+|[+*()]/g) || []).reverse().map(e =>
     /^\d+$/.test(e) ? { kind: "int", literal: e } :
         { kind: operators[e], literal: e }
@@ -33,9 +33,17 @@ function parsePrefixExpr() {
         case "int":
             return parseInt(curToken.literal)
         case "minus":
-            right = parseExpr(10) // high precedence
+            right = parseExpr(10) // prefix precedence
             right = -right
             return right
+        case "lparen":
+            expr = parseExpr(0)  // lowest precedence
+            if (peekToken.kind != "rparen") {
+                console.log("bad expr")
+                process.exit(1)
+            }
+            nextToken()          // eat rparen
+            return expr
         default:
             break
     }
