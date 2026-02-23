@@ -1,40 +1,84 @@
-let input = "1 +  2 *  3"
+const operators = {
+    "+": "plus",
+    "*": "asterisk",
+    "(": "lparen",
+    ")": "rparen"
+};
 
-tokens = input.split("").filter((v, index, arr) => {
-    if (v == ' ' || v == '\t' || v == '\n' || v == '\r') { return false }
-    return true
-}).reverse();
+const input = "1 + 2 * 3";
+const tokens = (input.match(/\d+|[+*()]/g) || []).reverse().map(e =>
+    /^\d+$/.test(e) ? { kind: "int", literal: e } :
+        { kind: operators[e], literal: e }
+);
 
-z = []
-for (const e of tokens) {
-    if (isDigit(e)) { z.push({ kind: "int", literal: e }) }
-    if (e == "+") { z.push({ kind: "plus", literal: e }) }
-    if (e == "*") { z.push({ kind: "asterisk", literal: e }) }
-}
+curToken = {}
+peekToken = {}
 
-console.log(z)
+nextToken()
+val = parseExpr(0)
+console.log("final:", val)
+
 function parseExpr(precedence) {
-    curToken = eatToken()
-    peekToken = peekToken()
+    console.log("expr: curToken", curToken)
+    left = parsePrefixExpr()
+    console.log("expr: prefix", left, typeof (left))
+
+    if (tokens.length >= 1 && precedence < getPrecedence(peekToken)) {
+        console.log("expr: left val:", left, "prec", precedence, getPrecedence(peekToken))
+        nextToken()
+        left = parseInfixExpr(left)
+        console.log("expr: left", left)
+    }
+    return left
 }
 
-function parsePrefixExpr(precedence) {
+function parsePrefixExpr() {
+    switch (curToken.kind) {
+        case "int":
+            return parseInt(curToken.literal)
+        case "minus":
+            nextToken()
+            right = parseExpr(10) // high precedence
+            right = -right
+            return right
+        default:
+            break
+    }
+    // panic
+}
+
+function parseInfixExpr(left) {
+    val = 0
+    tok = curToken
+    nextToken()
+    console.log("  infix: tok.kind", tok.kind);
+
+    switch (tok.kind) {
+        case "plus":
+            console.log("  infix: plus left", left)
+            right = parseExpr(getPrecedence(tok))
+            console.log("  infix: plus right", right)
+            val = left + right
+            break;
+        case "asterisk":
+            right = parseExpr(getPrecedence(tok))
+            val = left * right
+            break;
+        default:
+            break;
+    }
+    return val
 
 }
 
-function parseInfixExpr(precedence, left) {
-
+function nextToken() {
+    curToken = tokens.pop()
+    peekToken = tokens.at(-1)
 }
 
-function eatToken(tokens) {
-    return tokens.pop()
-}
+function getPrecedence(token) {
+    if (token.kind == "plus" || token.kind == "minus") { return 2 }
+    if (token.kind == "asterisk" || token.kind == "slash") { return 3 }
 
-function peekToken(tokens) {
-    return tokens.at(-1)
-}
-
-function isDigit(char) {
-    const code = char.charCodeAt(0);
-    return code >= 48 && code <= 57;
+    return 0 // lowest
 }
