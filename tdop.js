@@ -7,24 +7,26 @@ const operators = {
     ")": "rparen"
 };
 
-const input = "-(2 + 1) * -3";
+curToken = {}
+peekToken = {}
+
+const input = "1 + 2 * 3";
 const tokens = (input.match(/\d+|[+*-/()]/g) || []).reverse().map(e =>
     /^\d+$/.test(e) ? { kind: "int", literal: e } :
         { kind: operators[e], literal: e }
 );
 
-curToken = {}
-peekToken = {}
-
-val = parseExpr(0)
-console.log("input:", input)
-console.log("final:", val)
+{
+    val = parseExpr(0)
+    console.log("input:", input)
+    console.log("final:", val)
+}
 
 function parseExpr(precedence) {
-    nextToken()
+    advanceToken()
     left = parsePrefixExpr()
     while (tokens.length >= 1 && precedence < getPrecedence(peekToken)) {
-        nextToken()
+        advanceToken()
         left = parseInfixExpr(left)
     }
     return left
@@ -44,7 +46,7 @@ function parsePrefixExpr() {
                 console.log("bad expr")
                 process.exit(1)
             }
-            nextToken()          // eat rparen
+            advanceToken()          // eat rparen
             return expr
         default:
             break
@@ -55,6 +57,7 @@ function parsePrefixExpr() {
 function parseInfixExpr(left) {
     val = 0
     prec = getPrecedence(curToken)
+    console.log(`cur:${curToken.literal}, peek:${peekToken.literal}, left:${left}, prec:${prec}`);
 
     switch (curToken.kind) {
         case "plus":
@@ -69,10 +72,12 @@ function parseInfixExpr(left) {
             break;
     }
     return val
-
 }
 
-function nextToken() {
+
+
+
+function advanceToken() {
     curToken = tokens.pop()
     peekToken = tokens.at(-1)
 }
